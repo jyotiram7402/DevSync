@@ -51,7 +51,7 @@ The full module map, data model, realtime and auth design are in docs/ARCHITECTU
 - New dashboard page: `app/dashboard/<name>/page.tsx` (Server Component) + `loading.tsx` from `components/shared/page-skeletons.tsx`; nav entry in `lib/dashboard/navigation.ts`. Follow `app/dashboard/snippets/page.tsx`.
 - New query or mutation: repository function → service function → action. Follow `features/snippets/services/snippet-repository.ts`, `snippet-service.ts` and `features/snippets/actions.ts`.
 - Schema change: new migration with tables, RLS and grants together (idempotent where possible), then update `types/database.ts` by hand; add the table to the `supabase_realtime` publication if lists must be live (see `20260723120009_enable_snippets_realtime.sql`).
-- Live list: rows applied in place → `features/snippets/components/live-snippet-feed.tsx`; server re-render → `features/dashboard/components/live-refresh.tsx`. Both use `hooks/use-live-channel.ts`.
+- Live list: rows applied in place → `features/snippets/components/live-snippet-feed.tsx` (with `contentOnly: false`, as on Home, it also shows Library kinds as `LibraryRow`); server re-render → `features/dashboard/components/live-refresh.tsx`. Both use `hooks/use-live-channel.ts`.
 - UI: primitives in `components/ui/*`, item rows in `components/items/*`; a new color means a new token in `styles/globals.css` + `tailwind.config.ts`.
 - Auth and email links: `lib/auth/auth.ts` (browser auth calls + Supabase error-code messages), `app/auth/confirm/*`, `app/auth/callback/route.ts`, `middleware.ts`, `lib/auth/redirect.ts`.
 - Landing page: `app/page.tsx` + `components/sections/*`. It has its own look ("Carbon copy", a duplicate pad): `.landing` and the `.sheet-top` / `.sheet-canary` / `.sheet-pink` / `.sheet-carbon` classes in `styles/globals.css` re-point the shared tokens per sheet, so shared components need no variants. Its fonts (Libre Franklin, Courier Prime as `font-typed`) load in `app/page.tsx`; shared type styles are in `components/sections/landing-type.ts`. Site links and the support email: `lib/site-config.ts`.
@@ -96,13 +96,13 @@ The full module map, data model, realtime and auth design are in docs/ARCHITECTU
 - `lib/supabase/server.ts` wraps `auth.getUser` to share one call per request; keep that if you edit it.
 - Quick add text does not `revalidatePath`: open lists update through `announceSavedSnippet` (`features/snippets/live-events.ts`) and realtime.
 - `next.config.ts` CSP has `form-action 'self'`: forms can't post to other origins.
-- Retention is 7 days in two places: `lib/retention.ts` and `public.devsync_retention_days()` (`20260723120011_retention_policy.sql`). Pinned and favorited items are kept.
+- Retention is 7 days in two places: `lib/retention.ts` and `public.devsync_retention_days()` (`20260723120011_retention_policy.sql`). Kept items stay: Keep is the star on every item (`KeepButton`, stored as `snippets.favorite`); pinned items stay too.
 - README.md, `features/README.md` and `services/README.md` describe the early scaffold ("Foundation", data access in `services/`); real data access is `features/*/services/`.
 - Root `.gitignore` keeps `.claude/`, `AGENTS.md`, `CLAUDE.local.md` and most of `docs/` out of git; only `docs/ARCHITECTURE.md`, `docs/setup/` and the already tracked docs are committed.
 
 ## Current status
-- `main` has the UI overhaul (PR #3), the offline-page fix (PR #4) and the live-sync fix (PR #5).
-- In progress (2026-11-25): branch `ui/landing-redesign` holds the landing page redesign, not yet merged. A stash holds a clearer 502/503/504 auth error message meant for branch `fix/auth-server-error-message`.
+- `main` has the UI overhaul (PR #3), the offline-page fix (PR #4), the live-sync fix (PR #5) and the landing page redesign (PR #7).
+- In progress (2026-12-02): three stacked branches, to merge in this order: `feat/keep-items` (Keep star), `feat/delete-anywhere` (Delete in the Library), `feat/home-recent` (Home lists every kind under "Recently synced"). A stash holds a clearer 502/503/504 auth error message meant for branch `fix/auth-server-error-message`.
 - Known bug (reported 2026-11-03): "Forgot password" links say "expired" as soon as they're clicked. Likely the Supabase "Reset password" template still uses `{{ .ConfirmationURL }}`, or a work mail scanner opens the link first (unverified). Fix: switch the templates as in `docs/setup/supabase-gmail-smtp.md`, Part 4.
 - Possible slowness: Vercel functions may run far from the Supabase region (unverified); fix with `regions` in a `vercel.json`.
 - `TODO(owner)` in `lib/site-config.ts`: `SUPPORT_EMAIL` is `support@copyanywhere.com`, a domain the owner doesn't own, yet Privacy, Terms, the footer and Settings → Delete account use it; `GITHUB_URL` is empty.

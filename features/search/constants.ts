@@ -54,7 +54,7 @@ export const SEARCH_SORT_OPTIONS: ReadonlyArray<{ value: SearchSortKey; label: s
   { value: "updated", label: "Recently updated" },
   { value: "created", label: "Recently created" },
   { value: "alphabetical", label: "Alphabetical" },
-  { value: "favorites", label: "Favorites first" },
+  { value: "favorites", label: "Kept first" },
   { value: "pinned", label: "Pinned first" },
 ];
 

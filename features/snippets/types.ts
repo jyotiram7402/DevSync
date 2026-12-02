@@ -41,6 +41,8 @@ export interface SnippetListParams {
   language?: string | undefined;
   page?: number | undefined;
   pageSize?: number | undefined;
+  /** Code and text only (the default). False also returns links, images, documents and files. */
+  contentOnly?: boolean | undefined;
 }
 
 export interface SnippetListResult {
@@ -69,6 +71,8 @@ export interface LibraryItem {
   /** Originating platform, from metadata.source (web / mobile / extension). */
   source: string | null;
   createdAt: string;
-  /** Pinned or favorited items are exempt from the retention policy. */
+  /** The star ("Keep") is on. */
+  favorite: boolean;
+  /** Kept (starred) or pinned items are exempt from the retention policy. */
   kept: boolean;
 }

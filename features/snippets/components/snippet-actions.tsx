@@ -4,7 +4,7 @@ import { Pencil } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/features/snippets/components/favorite-button";
+import { KeepButton } from "@/features/snippets/components/keep-button";
 import { SnippetMenu } from "@/features/snippets/components/snippet-menu";
 import type { SnippetPermissions } from "@/features/snippets/permissions";
 import type { Snippet } from "@/features/snippets/types";
@@ -20,7 +20,7 @@ export function SnippetActions({
   return (
     <div className="flex items-center gap-2">
       {permissions.canFavorite ? (
-        <FavoriteButton snippetId={snippet.id} favorite={snippet.favorite} />
+        <KeepButton snippetId={snippet.id} kept={snippet.favorite} size="sm" />
       ) : null}
       {permissions.canEdit ? (
         <Button asChild variant="outline" size="sm">

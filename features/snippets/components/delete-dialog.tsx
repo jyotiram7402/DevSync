@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,9 @@ import { Dialog, DialogFooter } from "@/components/ui/dialog";
 import { useSnippetActions } from "@/features/snippets/hooks/use-snippet-actions";
 
 /**
- * Delete confirmation. Soft delete by default (recoverable); owners/admins may
- * delete permanently. Navigates to the snippets list on success.
+ * Delete confirmation. The snippet leaves every device at once; owners/admins
+ * may also remove it from the database for good. Deleting from a list stays on
+ * that list; deleting from the snippet's own page goes back to Snippets.
  */
 export function DeleteDialog({
   snippetId,
@@ -26,6 +27,7 @@ export function DeleteDialog({
 }) {
   const actions = useSnippetActions();
   const router = useRouter();
+  const pathname = usePathname();
   const [permanent, setPermanent] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -37,7 +39,7 @@ export function DeleteDialog({
           : await actions.softDelete(snippetId);
       if (success) {
         onClose();
-        router.push("/dashboard/snippets");
+        if (pathname.startsWith(`/dashboard/snippets/${snippetId}`)) router.replace("/dashboard/snippets");
       }
     });
   }
@@ -50,7 +52,7 @@ export function DeleteDialog({
       description={
         permanent
           ? `Permanently delete "${snippetTitle}"? This cannot be undone.`
-          : `Delete "${snippetTitle}"? It will be moved to trash.`
+          : `Delete "${snippetTitle}"? It's removed from all your devices now.`
       }
     >
       {canPermanentDelete ? (

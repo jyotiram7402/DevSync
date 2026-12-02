@@ -134,7 +134,7 @@ export function SearchFilters({
         )}
       </Field>
 
-      <Field label="Favorite">
+      <Field label="Kept">
         {(id) => (
           <Select
             id={id}
@@ -142,8 +142,8 @@ export function SearchFilters({
             onChange={(e) => onChange(withFilter(filters, "favorite", parseTri(e.target.value)))}
           >
             <option value="">Any</option>
-            <option value="true">Favorites only</option>
-            <option value="false">Not favorites</option>
+            <option value="true">Kept only</option>
+            <option value="false">Not kept</option>
           </Select>
         )}
       </Field>

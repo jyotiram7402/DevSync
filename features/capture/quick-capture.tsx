@@ -214,7 +214,7 @@ export function QuickCapture({
       open={open}
       onClose={onClose}
       title="Quick add"
-      description={`Paste text or add a file. It shows up on all your devices, and stays for ${RETENTION_DAYS} days unless you pin or favorite it.`}
+      description={`Paste text or add a file. It shows up on all your devices, and stays for ${RETENTION_DAYS} days unless you press Keep (the star) on it.`}
       className="max-w-lg"
     >
       <div

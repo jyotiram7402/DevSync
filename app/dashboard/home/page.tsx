@@ -22,10 +22,11 @@ export const metadata = {
   title: "Home",
 };
 
-const LATEST_COUNT = 5;
+const LATEST_COUNT = 8;
 
 /**
- * Home — what you saved most recently, ready to copy on this device; the
+ * Home — everything you synced most recently (text, links, images, documents
+ * and files together), ready to copy or download on this device; the
  * Library at a glance; your notes; and where you're signed in. Live: anything
  * saved on another device slides in here well under a second later, and the
  * rest of the page settles from the server shortly after.
@@ -34,7 +35,7 @@ export default async function DashboardHomePage() {
   const [user, overviewResult, latestResult, notesResult] = await Promise.all([
     getServerUser(),
     getDashboardOverview(),
-    listSnippets({ pageSize: LATEST_COUNT }),
+    listSnippets({ pageSize: LATEST_COUNT, sort: "created", contentOnly: false }),
     getNoteBuckets(),
   ]);
   const firstName = user?.displayName?.split(" ")[0];
@@ -61,21 +62,21 @@ export default async function DashboardHomePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title={title} description="Your latest, ready to copy on this device." />
+      <PageHeader title={title} description="Everything you synced lately, ready on this device." />
 
       <InstallCard />
 
       <section aria-labelledby="home-latest" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 id="home-latest" className="text-base font-semibold">
-            Latest snippets
+            Recently synced
           </h2>
           <Button asChild variant="ghost" size="sm" className="-mr-2">
             <Link href="/dashboard/snippets">All snippets</Link>
           </Button>
         </div>
         {!latestResult.ok ? (
-          <ErrorState title="Couldn't load your snippets" description={latestResult.error.message}>
+          <ErrorState title="Couldn't load your recent items" description={latestResult.error.message}>
             <Button asChild variant="outline">
               <Link href="/dashboard/home">Try again</Link>
             </Button>
@@ -86,15 +87,15 @@ export default async function DashboardHomePage() {
             initial={latestResult.data.snippets}
             workspaceId={overview.workspaceId}
             permissions={getSnippetPermissions(latestResult.data.role)}
-            query={{ status: "active", sort: "updated", page: 1, pageSize: LATEST_COUNT, contentOnly: true }}
-            label="Latest snippets"
+            query={{ status: "active", sort: "created", page: 1, pageSize: LATEST_COUNT, contentOnly: false }}
+            label="Recently synced"
             resetKey="home"
             selectable={false}
             empty={
               <EmptyState
                 icon={ClipboardPaste}
                 title="Nothing saved yet"
-                description="Paste an error, a command or some code with Add (Quick add on a computer). It shows up on your other devices right away."
+                description="Paste text or a link, or add a photo or a file, with Add (Quick add on a computer). It shows up here and on your other devices right away."
                 action={
                   <Button asChild>
                     <Link href="/dashboard/snippets/new">New snippet</Link>

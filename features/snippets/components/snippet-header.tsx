@@ -7,6 +7,7 @@ import { getLanguageLabel } from "@/features/snippets/languages";
 import type { SnippetPermissions } from "@/features/snippets/permissions";
 import type { Snippet, SnippetVisibility } from "@/features/snippets/types";
 import { resolveItemKind } from "@/lib/item-kinds";
+import { expiryLabel } from "@/lib/retention";
 
 const VISIBILITY_LABEL: Record<SnippetVisibility, string> = {
   private: "Private",
@@ -23,6 +24,7 @@ export function SnippetHeader({
   permissions: SnippetPermissions;
 }) {
   const { title } = snippetTitleAndPreview(snippet);
+  const kept = snippet.pinned || snippet.favorite;
   const language = snippet.language && snippet.language !== "plaintext" ? getLanguageLabel(snippet.language) : null;
 
   return (
@@ -33,7 +35,11 @@ export function SnippetHeader({
           <KindBadge kind={resolveItemKind(snippet.type)} />
           {language ? <Badge variant="outline">{language}</Badge> : null}
           <Badge variant="outline">{VISIBILITY_LABEL[snippet.visibility]}</Badge>
-          {snippet.archived ? <Badge variant="muted">Archived</Badge> : null}
+          {snippet.archived ? (
+            <Badge variant="muted">Archived</Badge>
+          ) : (
+            <Badge variant={kept ? "primary" : "muted"}>{expiryLabel(snippet.createdAt, kept)}</Badge>
+          )}
           {snippet.tags.map((tag) => (
             <Badge key={tag} variant="outline">
               {tag}

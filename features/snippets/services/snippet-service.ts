@@ -111,7 +111,8 @@ export async function listSnippets(
       from,
       to,
       // The Snippets list is code/text only; images/links/files have their own views.
-      contentOnly: true,
+      // Home asks for everything (its "Recently synced" list).
+      contentOnly: params.contentOnly ?? true,
     });
 
     return ok({
@@ -186,6 +187,7 @@ export async function listLibraryItems(
         path: readMetaString(row.metadata, "path"),
         source: readMetaString(row.metadata, "source"),
         createdAt: row.created_at,
+        favorite: row.favorite,
         kept: row.pinned || row.favorite,
       }))
       .filter((item) => kinds.includes(item.kind));

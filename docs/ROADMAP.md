@@ -9,6 +9,14 @@ lost between sessions. Ordered by priority within each section.
 
 ## 0. Recently shipped
 
+### ✅ Keep, Delete and Recently synced (branches `feat/keep-items`, `feat/delete-anywhere`, `feat/home-recent`, 2026-12-02)
+Keep (the star, stored as `favorite`) on every item stops the 7-day cleanup;
+Library rows, the image viewer and item pages have Delete; Home lists every
+kind of item under "Recently synced". No migration. Merge in that order: each
+branch builds on the one before.
+- 🟡 Delete is a soft delete: the file leaves storage when the purge job runs
+  (up to 7 days later). Bulk delete on Snippets still doesn't ask first.
+
 ### ✅ UI overhaul (branch `ui-overhaul`, 2026-10-28)
 New design system and primitives, phone navigation (bottom bar + Add sheet),
 one item family with an always-visible Copy/Open/Download, Snippets/Library/

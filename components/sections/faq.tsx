@@ -19,7 +19,7 @@ const FAQS: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: "How long do things stay?",
-    a: `Snippets and files stay for ${RETENTION_DAYS} days, then they're deleted, so nothing piles up. Pin or favorite anything you want to keep. Quick Notes and Spaces stay until you delete them.`,
+    a: `Snippets and files stay for ${RETENTION_DAYS} days, then they're deleted, so nothing piles up. Press Keep (the star) on anything that should stay. Quick Notes and Spaces stay until you delete them.`,
   },
   {
     q: "Can I share with other people?",
