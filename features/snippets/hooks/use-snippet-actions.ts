@@ -58,8 +58,8 @@ export function useSnippetActions(): SnippetActionsApi {
     archive: (id) => run(archiveSnippetAction(id), "Snippet archived"),
     restore: (id) => run(restoreSnippetAction(id), "Snippet restored"),
     duplicate: (id) => run(duplicateSnippetAction(id), "Snippet duplicated"),
-    softDelete: (id) => run(softDeleteSnippetAction(id), "Snippet deleted"),
-    permanentDelete: (id) => run(permanentlyDeleteSnippetAction(id), "Snippet permanently deleted"),
+    softDelete: (id) => run(softDeleteSnippetAction(id), "Deleted"),
+    permanentDelete: (id) => run(permanentlyDeleteSnippetAction(id), "Permanently deleted"),
     setFavorite: (id, value) =>
       run(
         toggleFavoriteAction(id, value),
@@ -68,6 +68,6 @@ export function useSnippetActions(): SnippetActionsApi {
     setPinned: (id, value) => run(togglePinAction(id, value)),
     move: (id, projectId) => run(moveSnippetAction(id, projectId), "Snippet moved"),
     bulkArchive: (ids) => run(bulkArchiveSnippetsAction(ids), "Snippets archived"),
-    bulkDelete: (ids) => run(bulkDeleteSnippetsAction(ids), "Snippets deleted"),
+    bulkDelete: (ids) => run(bulkDeleteSnippetsAction(ids), "Deleted"),
   };
 }

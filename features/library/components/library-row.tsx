@@ -8,6 +8,7 @@ import { FileIcon } from "@/components/ui/file-icon";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { FileDownloadButton } from "@/features/library/components/file-download-button";
 import { libraryTypeForKind, sourceLabel } from "@/features/library/config";
+import { DeleteItemButton } from "@/features/snippets/components/delete-item-button";
 import { KeepButton } from "@/features/snippets/components/keep-button";
 import type { LibraryItem } from "@/features/snippets/types";
 import { resolveItemKind } from "@/lib/item-kinds";
@@ -18,7 +19,7 @@ import { displayHost, safeWebUrl } from "@/lib/safe-url";
  * A link, document or file in the Library, from the shared item family. Links
  * show their site and open or copy in one tap; files show their type and
  * download directly. The row opens the item's own page; the star keeps it
- * past the retention window.
+ * past the retention window and the bin deletes it now.
  */
 export function LibraryRow({ item }: { item: LibraryItem }) {
   const href = `/dashboard/library/${libraryTypeForKind(item.kind)}/${item.id}`;
@@ -27,7 +28,12 @@ export function LibraryRow({ item }: { item: LibraryItem }) {
   const isLink = item.kind === "url";
   const link = isLink ? safeWebUrl(item.name) : null;
   const host = isLink ? displayHost(item.name) : null;
-  const actions = <KeepButton snippetId={item.id} kept={item.favorite} size="icon-sm" />;
+  const actions = (
+    <span className="flex items-center">
+      <KeepButton snippetId={item.id} kept={item.favorite} size="icon-sm" />
+      <DeleteItemButton snippetId={item.id} name={host ?? item.name} iconOnly />
+    </span>
+  );
 
   const meta = (
     <>

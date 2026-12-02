@@ -11,6 +11,7 @@ import { DialogFooter, ResponsiveDialog } from "@/components/ui/dialog";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileDownloadButton } from "@/features/library/components/file-download-button";
+import { DeleteItemButton } from "@/features/snippets/components/delete-item-button";
 import { KeepButton } from "@/features/snippets/components/keep-button";
 import type { LibraryItem } from "@/features/snippets/types";
 import { useSupabase } from "@/hooks/use-supabase";
@@ -20,7 +21,7 @@ import { createSignedUrls } from "@/lib/storage/storage";
 /**
  * Images as a grid of square thumbnails (2 columns on phones up to 6 on wide
  * screens). One request signs every thumbnail; a tap opens the image large
- * with Keep and Download. Kept images carry a star. Thumbnails reserve their
+ * with Keep, Delete and Download. Kept images carry a star. Thumbnails reserve their
  * square, so nothing shifts as they load.
  */
 export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
@@ -88,6 +89,12 @@ export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
         footer={
           viewing ? (
             <DialogFooter>
+              <DeleteItemButton
+                snippetId={viewing.id}
+                name={viewing.name}
+                size="default"
+                onDeleted={() => setViewingId(null)}
+              />
               <KeepButton snippetId={viewing.id} kept={viewing.favorite} size="default" />
               <Button asChild variant="outline">
                 <Link href={`/dashboard/library/images/${viewing.id}`}>Details</Link>

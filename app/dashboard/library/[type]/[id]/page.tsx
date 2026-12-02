@@ -13,6 +13,7 @@ import { KindBadge } from "@/components/ui/kind-badge";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { isLibraryType, LIBRARY_META, sourceLabel } from "@/features/library/config";
 import { AttachmentPreview } from "@/features/snippets/components/attachment-preview";
+import { DeleteItemButton } from "@/features/snippets/components/delete-item-button";
 import { KeepButton } from "@/features/snippets/components/keep-button";
 import { getSnippet } from "@/features/snippets/services/snippet-service";
 import { resolveItemKind } from "@/lib/item-kinds";
@@ -27,7 +28,7 @@ export const metadata = {
  * A Library item on its own page, inside its category (Snippets stays for
  * code and text): the image, PDF or file with Open / Download, a link with
  * Open and Copy, or text in a code block. Keep (the star) stops it being
- * deleted after the retention window.
+ * deleted after the retention window; Delete removes it now.
  */
 export default async function LibraryItemPage({
   params,
@@ -74,7 +75,16 @@ export default async function LibraryItemPage({
             <Badge variant={kept ? "primary" : "muted"}>{expiryLabel(snippet.createdAt, kept)}</Badge>
           </span>
         }
-        actions={<KeepButton snippetId={snippet.id} kept={snippet.favorite} size="sm" />}
+        actions={
+          <>
+            <KeepButton snippetId={snippet.id} kept={snippet.favorite} size="sm" />
+            <DeleteItemButton
+              snippetId={snippet.id}
+              name={host ?? name}
+              redirectTo={`/dashboard/library/${type}`}
+            />
+          </>
+        }
       />
 
       {path ? (
