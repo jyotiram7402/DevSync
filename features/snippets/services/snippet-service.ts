@@ -111,7 +111,8 @@ export async function listSnippets(
       from,
       to,
       // The Snippets list is code/text only; images/links/files have their own views.
-      contentOnly: true,
+      // Home asks for everything (its "Recently synced" list).
+      contentOnly: params.contentOnly ?? true,
     });
 
     return ok({

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { ArrivalFeed } from "@/components/items/arrival-feed";
+import { LibraryRow } from "@/features/library/components/library-row";
+import { libraryItemFromSnippet } from "@/features/library/config";
 import { SnippetRow } from "@/features/snippets/components/snippet-row";
 import { onSavedSnippet } from "@/features/snippets/live-events";
 import type { SnippetPermissions } from "@/features/snippets/permissions";
@@ -30,6 +32,9 @@ import { cn } from "@/utils/cn";
  * list keeps what it already knows while that answer is on its way, and after
  * a reconnect, a return to the tab or the network coming back it asks at once,
  * because events sent meanwhile are gone for good.
+ *
+ * A list that isn't `contentOnly` (Home) also holds links, images, documents
+ * and files; those show as Library rows, opening their Library page.
  */
 
 /** What the page's query asked for; a changed row only joins the list if it matches. */
@@ -262,10 +267,17 @@ export function LiveSnippetFeed({
         label={label}
         resetKey={resetKey}
         className={cn(className, snippets.length === 0 && "hidden")}
-        entries={snippets.map((snippet) => ({
-          id: snippet.id,
-          node: <SnippetRow snippet={snippet} permissions={permissions} selectable={selectable} />,
-        }))}
+        entries={snippets.map((snippet) => {
+          const libraryItem = libraryItemFromSnippet(snippet);
+          return {
+            id: snippet.id,
+            node: libraryItem ? (
+              <LibraryRow item={libraryItem} />
+            ) : (
+              <SnippetRow snippet={snippet} permissions={permissions} selectable={selectable} />
+            ),
+          };
+        })}
       />
     </>
   );

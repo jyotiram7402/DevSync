@@ -2,6 +2,8 @@
  * Type-based library views. Each nav item maps to a set of `metadata.kind`
  * values produced by the capture/upload flows.
  */
+import type { LibraryItem, Snippet } from "@/features/snippets/types";
+
 export type LibraryType = "images" | "links" | "docs" | "files";
 
 export const LIBRARY_KINDS: Record<LibraryType, readonly string[]> = {
@@ -42,6 +44,31 @@ export function libraryTypeForKind(kind: string): LibraryType {
   if (kind === "url") return "links";
   if (kind === "pdf" || kind === "office") return "docs";
   return "files";
+}
+
+/** True for kinds that live in the Library (not code or text). */
+export function isLibraryKind(kind: unknown): kind is string {
+  return typeof kind === "string" && Object.values(LIBRARY_KINDS).some((kinds) => kinds.includes(kind));
+}
+
+/**
+ * A saved item as a Library item, or null when it is code or text. Lets a
+ * mixed list (Home) show links and files the way their own pages do.
+ */
+export function libraryItemFromSnippet(snippet: Snippet): LibraryItem | null {
+  const { kind, mimeType, path, source } = snippet.metadata;
+  if (!isLibraryKind(kind)) return null;
+  return {
+    id: snippet.id,
+    name: snippet.title && snippet.title.length > 0 ? snippet.title : snippet.content,
+    kind,
+    mimeType: typeof mimeType === "string" ? mimeType : null,
+    path: typeof path === "string" ? path : null,
+    source: typeof source === "string" ? source : null,
+    createdAt: snippet.createdAt,
+    favorite: snippet.favorite,
+    kept: snippet.pinned || snippet.favorite,
+  };
 }
 
 /** Coarse content kind from a MIME type (mirrors the capture flow). */

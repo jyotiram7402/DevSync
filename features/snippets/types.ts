@@ -41,6 +41,8 @@ export interface SnippetListParams {
   language?: string | undefined;
   page?: number | undefined;
   pageSize?: number | undefined;
+  /** Code and text only (the default). False also returns links, images, documents and files. */
+  contentOnly?: boolean | undefined;
 }
 
 export interface SnippetListResult {
