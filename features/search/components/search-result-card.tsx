@@ -83,7 +83,7 @@ export function SearchResultCard({
           {result.favorite ? (
             <>
               <Star className="size-3.5 shrink-0 fill-current text-favorite" aria-hidden="true" />
-              <span className="sr-only">Favorite</span>
+              <span className="sr-only">Kept</span>
             </>
           ) : null}
         </span>

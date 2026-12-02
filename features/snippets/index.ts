@@ -23,7 +23,7 @@ export { LanguageSelector } from "@/features/snippets/components/language-select
 export { CollectionSelector } from "@/features/snippets/components/collection-selector";
 export { ProjectSelector } from "@/features/snippets/components/project-selector";
 export { DownloadButton } from "@/features/snippets/components/download-button";
-export { FavoriteButton } from "@/features/snippets/components/favorite-button";
+export { KeepButton } from "@/features/snippets/components/keep-button";
 export { ArchiveDialog } from "@/features/snippets/components/archive-dialog";
 export { RestoreDialog } from "@/features/snippets/components/restore-dialog";
 export { DeleteDialog } from "@/features/snippets/components/delete-dialog";

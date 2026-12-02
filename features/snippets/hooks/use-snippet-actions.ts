@@ -15,7 +15,10 @@ import {
   toggleFavoriteAction,
   togglePinAction,
 } from "@/features/snippets/actions";
+import { RETENTION_DAYS } from "@/lib/retention";
 import type { ActionResult } from "@/types/api";
+
+const KEEP_OFF_MESSAGE = `No longer kept. It's deleted ${RETENTION_DAYS} days after it was saved.`;
 
 /**
  * Client wrapper over snippet Server Actions: toast on error, optional success
@@ -57,7 +60,11 @@ export function useSnippetActions(): SnippetActionsApi {
     duplicate: (id) => run(duplicateSnippetAction(id), "Snippet duplicated"),
     softDelete: (id) => run(softDeleteSnippetAction(id), "Snippet deleted"),
     permanentDelete: (id) => run(permanentlyDeleteSnippetAction(id), "Snippet permanently deleted"),
-    setFavorite: (id, value) => run(toggleFavoriteAction(id, value)),
+    setFavorite: (id, value) =>
+      run(
+        toggleFavoriteAction(id, value),
+        value ? "Kept. It stays until you delete it." : KEEP_OFF_MESSAGE,
+      ),
     setPinned: (id, value) => run(togglePinAction(id, value)),
     move: (id, projectId) => run(moveSnippetAction(id, projectId), "Snippet moved"),
     bulkArchive: (ids) => run(bulkArchiveSnippetsAction(ids), "Snippets archived"),

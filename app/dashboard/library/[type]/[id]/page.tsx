@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BreadcrumbLabel } from "@/components/dashboard/breadcrumb-label";
 import { ErrorState } from "@/components/shared/error-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -12,8 +13,10 @@ import { KindBadge } from "@/components/ui/kind-badge";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { isLibraryType, LIBRARY_META, sourceLabel } from "@/features/library/config";
 import { AttachmentPreview } from "@/features/snippets/components/attachment-preview";
+import { KeepButton } from "@/features/snippets/components/keep-button";
 import { getSnippet } from "@/features/snippets/services/snippet-service";
 import { resolveItemKind } from "@/lib/item-kinds";
+import { expiryLabel } from "@/lib/retention";
 import { displayHost, safeWebUrl } from "@/lib/safe-url";
 
 export const metadata = {
@@ -23,7 +26,8 @@ export const metadata = {
 /**
  * A Library item on its own page, inside its category (Snippets stays for
  * code and text): the image, PDF or file with Open / Download, a link with
- * Open and Copy, or text in a code block.
+ * Open and Copy, or text in a code block. Keep (the star) stops it being
+ * deleted after the retention window.
  */
 export default async function LibraryItemPage({
   params,
@@ -55,6 +59,7 @@ export default async function LibraryItemPage({
   const name = snippet.title ?? snippet.content;
   const link = rawKind === "url" ? safeWebUrl(snippet.content) : null;
   const host = rawKind === "url" ? displayHost(snippet.content) : null;
+  const kept = snippet.pinned || snippet.favorite;
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,8 +71,10 @@ export default async function LibraryItemPage({
             <KindBadge kind={resolveItemKind(rawKind, "file")} />
             <RelativeTime value={snippet.createdAt} toggleable />
             {source ? <span>from {source}</span> : null}
+            <Badge variant={kept ? "primary" : "muted"}>{expiryLabel(snippet.createdAt, kept)}</Badge>
           </span>
         }
+        actions={<KeepButton snippetId={snippet.id} kept={snippet.favorite} size="sm" />}
       />
 
       {path ? (

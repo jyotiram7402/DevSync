@@ -99,7 +99,8 @@ export default function HelpPage() {
             ))}
           </ul>
           <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
-            Snippets and Library items stay for {RETENTION_DAYS} days unless you pin or favorite them.
+            Snippets and Library items stay for {RETENTION_DAYS} days. Press Keep (the star) on
+            anything that should stay until you delete it.
           </p>
         </DashboardCard>
       </section>

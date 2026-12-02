@@ -186,6 +186,7 @@ export async function listLibraryItems(
         path: readMetaString(row.metadata, "path"),
         source: readMetaString(row.metadata, "source"),
         createdAt: row.created_at,
+        favorite: row.favorite,
         kept: row.pinned || row.favorite,
       }))
       .filter((item) => kinds.includes(item.kind));

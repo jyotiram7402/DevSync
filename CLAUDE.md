@@ -96,7 +96,7 @@ The full module map, data model, realtime and auth design are in docs/ARCHITECTU
 - `lib/supabase/server.ts` wraps `auth.getUser` to share one call per request; keep that if you edit it.
 - Quick add text does not `revalidatePath`: open lists update through `announceSavedSnippet` (`features/snippets/live-events.ts`) and realtime.
 - `next.config.ts` CSP has `form-action 'self'`: forms can't post to other origins.
-- Retention is 7 days in two places: `lib/retention.ts` and `public.devsync_retention_days()` (`20260723120011_retention_policy.sql`). Pinned and favorited items are kept.
+- Retention is 7 days in two places: `lib/retention.ts` and `public.devsync_retention_days()` (`20260723120011_retention_policy.sql`). Kept items stay: Keep is the star on every item (`KeepButton`, stored as `snippets.favorite`); pinned items stay too.
 - README.md, `features/README.md` and `services/README.md` describe the early scaffold ("Foundation", data access in `services/`); real data access is `features/*/services/`.
 - Root `.gitignore` keeps `.claude/`, `AGENTS.md`, `CLAUDE.local.md` and most of `docs/` out of git; only `docs/ARCHITECTURE.md`, `docs/setup/` and the already tracked docs are committed.
 

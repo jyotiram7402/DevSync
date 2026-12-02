@@ -16,7 +16,7 @@ const CLAUSES: ReadonlyArray<{ term: string; answer: string }> = [
   },
   {
     term: "How long it stays",
-    answer: `${RETENTION_DAYS} days, then it's deleted, so little is left behind on a shared or work computer. Pin or favorite anything you want to keep.`,
+    answer: `${RETENTION_DAYS} days, then it's deleted, so little is left behind on a shared or work computer. Press Keep (the star) on anything that should stay.`,
   },
   {
     term: "Ads and selling",

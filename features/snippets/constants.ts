@@ -17,7 +17,7 @@ export const SNIPPET_SORT_OPTIONS: ReadonlyArray<{ value: SnippetSort; label: st
   { value: "updated", label: "Last updated" },
   { value: "created", label: "Date created" },
   { value: "title", label: "Title" },
-  { value: "favorite", label: "Favorites first" },
+  { value: "favorite", label: "Kept first" },
 ];
 
 export const SNIPPET_VISIBILITY_OPTIONS: ReadonlyArray<{

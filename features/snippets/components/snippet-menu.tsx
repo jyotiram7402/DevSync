@@ -14,7 +14,7 @@ import type { Snippet } from "@/features/snippets/types";
 type DialogKind = "archive" | "restore" | "delete" | null;
 
 /**
- * A snippet's overflow actions: edit, duplicate, favorite, pin, archive or
+ * A snippet's overflow actions: edit, duplicate, keep, pin, archive or
  * restore, delete. A dropdown on desktop and an action sheet on phones (Menu);
  * archive, restore and delete ask first.
  */
@@ -38,7 +38,7 @@ export function SnippetMenu({
   }
   if (permissions.canFavorite) {
     items.push({
-      label: snippet.favorite ? "Remove favorite" : "Favorite",
+      label: snippet.favorite ? "Stop keeping" : "Keep",
       icon: snippet.favorite ? StarOff : Star,
       onSelect: () => void actions.setFavorite(snippet.id, !snippet.favorite),
     });

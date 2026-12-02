@@ -1,27 +1,34 @@
 "use client";
 
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ArrivalFeed } from "@/components/items/arrival-feed";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, ResponsiveDialog } from "@/components/ui/dialog";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FileDownloadButton } from "@/features/library/components/file-download-button";
+import { KeepButton } from "@/features/snippets/components/keep-button";
 import type { LibraryItem } from "@/features/snippets/types";
 import { useSupabase } from "@/hooks/use-supabase";
+import { expiryLabel } from "@/lib/retention";
 import { createSignedUrls } from "@/lib/storage/storage";
 
 /**
  * Images as a grid of square thumbnails (2 columns on phones up to 6 on wide
  * screens). One request signs every thumbnail; a tap opens the image large
- * with Download. Thumbnails reserve their square, so nothing shifts as they load.
+ * with Keep and Download. Kept images carry a star. Thumbnails reserve their
+ * square, so nothing shifts as they load.
  */
 export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
   const supabase = useSupabase();
   const [urls, setUrls] = useState<Map<string, string>>(() => new Map());
-  const [viewing, setViewing] = useState<LibraryItem | null>(null);
+  // The open image is looked up by id, so it follows the list (Keep, live updates).
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const viewing = viewingId ? (items.find((item) => item.id === viewingId) ?? null) : null;
   const pathsKey = items.map((item) => item.path ?? "").join("|");
 
   useEffect(() => {
@@ -50,7 +57,7 @@ export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
             node: (
               <button
                 type="button"
-                onClick={() => setViewing(item)}
+                onClick={() => setViewingId(item.id)}
                 className="relative block aspect-square w-full overflow-hidden rounded-lg border border-border bg-muted transition-opacity duration-fast active:opacity-80"
               >
                 {url ? (
@@ -58,7 +65,15 @@ export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
                 ) : (
                   <Skeleton className="size-full rounded-none" />
                 )}
-                <span className="sr-only">Open {item.name}</span>
+                {item.kept ? (
+                  <span className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-background/90">
+                    <Star className="size-3.5 fill-current text-favorite" aria-hidden="true" />
+                  </span>
+                ) : null}
+                <span className="sr-only">
+                  Open {item.name}
+                  {item.kept ? " (kept)" : ""}
+                </span>
               </button>
             ),
           };
@@ -67,12 +82,13 @@ export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
 
       <ResponsiveDialog
         open={viewing !== null}
-        onClose={() => setViewing(null)}
+        onClose={() => setViewingId(null)}
         title={viewing?.name ?? "Image"}
         size="xl"
         footer={
           viewing ? (
             <DialogFooter>
+              <KeepButton snippetId={viewing.id} kept={viewing.favorite} size="default" />
               <Button asChild variant="outline">
                 <Link href={`/dashboard/library/images/${viewing.id}`}>Details</Link>
               </Button>
@@ -95,8 +111,13 @@ export function LibraryImageGrid({ items }: { items: LibraryItem[] }) {
             ) : (
               <Skeleton className="aspect-video w-full" />
             )}
-            <p className="text-xs text-muted-foreground">
-              Saved <RelativeTime value={viewing.createdAt} />
+            <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>
+                Saved <RelativeTime value={viewing.createdAt} />
+              </span>
+              <Badge variant={viewing.kept ? "primary" : "muted"}>
+                {expiryLabel(viewing.createdAt, viewing.kept)}
+              </Badge>
             </p>
           </div>
         ) : null}
