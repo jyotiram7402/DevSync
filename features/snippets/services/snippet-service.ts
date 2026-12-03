@@ -113,6 +113,8 @@ export async function listSnippets(
       // The Snippets list is code/text only; images/links/files have their own views.
       // Home asks for everything (its "Recently synced" list).
       contentOnly: params.contentOnly ?? true,
+      // Items filed in a project show in that project only.
+      unfiledOnly: true,
     });
 
     return ok({
@@ -147,6 +149,26 @@ export async function getSnippet(
   }
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const NO_PROJECT: ActionError = { code: "NOT_FOUND", message: "That project no longer exists." };
+
+/**
+ * Where a Quick add made inside a project is filed. Such items show in that
+ * project only and are kept (the star is on from the start), so project work
+ * is not removed by the retention job; Delete removes them.
+ */
+async function projectFiling(
+  client: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  workspaceId: string,
+  projectId: string | undefined,
+): Promise<{ project_id: string; favorite: true } | Record<string, never> | null> {
+  if (!projectId) return {};
+  if (!UUID.test(projectId)) return null;
+  const exists = await repository.projectAcceptsItems(client, workspaceId, projectId);
+  return exists ? { project_id: projectId, favorite: true } : null;
+}
+
 function readMetaString(metadata: unknown, key: string): string | null {
   if (metadata && typeof metadata === "object" && !Array.isArray(metadata)) {
     const value = (metadata as Record<string, unknown>)[key];
@@ -172,6 +194,8 @@ export async function listLibraryItems(
       .from("snippets")
       .select("id,title,content,created_at,metadata,pinned,favorite")
       .eq("workspace_id", context.workspaceId)
+      // Items filed in a project show in that project only.
+      .is("project_id", null)
       .is("deleted_at", null)
       .eq("archived", false)
       .order("created_at", { ascending: false })
@@ -209,6 +233,8 @@ export async function createPendingFileSnippet(input: {
   mimeType: string;
   size: number;
   kind: string;
+  /** File it in this project (it then shows there only). */
+  projectId?: string | undefined;
 }): Promise<ActionResult<{ snippetId: string; workspaceId: string }>> {
   try {
     const client = await createServerSupabaseClient();
@@ -218,8 +244,12 @@ export async function createPendingFileSnippet(input: {
       return err({ code: "FORBIDDEN", message: "You cannot create snippets here." });
     }
 
+    const filing = await projectFiling(client, context.workspaceId, input.projectId);
+    if (!filing) return err(NO_PROJECT);
+
     const name = input.name.trim().slice(0, 200) || "Untitled file";
     const insert: TablesInsert<"snippets"> = {
+      ...filing,
       workspace_id: context.workspaceId,
       content: name,
       title: name,
@@ -281,8 +311,12 @@ function isUrl(value: string): boolean {
  * Quick Capture — text/URL flow. Auto-classifies the content so a pasted link
  * lands in the Links view (metadata.kind = "url") while plain text/code stays
  * in Snippets (kind "text"). The manual snippet form does NOT auto-classify.
+ * With a `projectId` the item is filed in that project and shows there only.
  */
-export async function createTextCapture(content: string): Promise<ActionResult<Snippet>> {
+export async function createTextCapture(
+  content: string,
+  projectId?: string,
+): Promise<ActionResult<Snippet>> {
   // Text is stored exactly as pasted — indentation and trailing newlines matter
   // for code and commands, and Copy must give back the original. Trimming is
   // only used to reject empty input and to recognize (and tidy) a lone link.
@@ -302,7 +336,11 @@ export async function createTextCapture(content: string): Promise<ActionResult<S
       return err({ code: "FORBIDDEN", message: "You cannot create snippets here." });
     }
 
+    const filing = await projectFiling(client, context.workspaceId, projectId);
+    if (!filing) return err(NO_PROJECT);
+
     const insert: TablesInsert<"snippets"> = {
+      ...filing,
       workspace_id: context.workspaceId,
       content: stored,
       title: null,

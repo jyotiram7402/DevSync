@@ -94,6 +94,7 @@ The full module map, data model, realtime and auth design are in docs/ARCHITECTU
 - Monaco must stay self-hosted (`scripts/copy-monaco.mjs`, run by postinstall/dev/build) because office firewalls block CDNs; the middleware matcher must keep skipping `/monaco/`.
 - Supabase email templates should link to `{{ .SiteURL }}/auth/confirm?token_hash=…&type=…`. `/auth/confirm` verifies only on a button press so mail scanners can't use links up; never verify on page load.
 - `lib/supabase/server.ts` wraps `auth.getUser` to share one call per request; keep that if you edit it.
+- Project items show in their project only: an item with `project_id` set is left out of Home, Snippets (unless filtered by project), the Library tabs and the Home counts (`unfiledOnly` in `listSnippetRows`, `listLibraryItems`, `matches` in `LiveSnippetFeed`, `overview-service`); Search still finds it. "Add to project" (`ProjectAdd` → `QuickCapture` with `project`) files the item and turns Keep on. Deleting a project unfiles its items (`unfileProjectItems`), it never deletes them.
 - Quick add text does not `revalidatePath`: open lists update through `announceSavedSnippet` (`features/snippets/live-events.ts`) and realtime.
 - `next.config.ts` CSP has `form-action 'self'`: forms can't post to other origins.
 - Retention is 7 days in two places: `lib/retention.ts` and `public.devsync_retention_days()` (`20260723120011_retention_policy.sql`). Kept items stay: Keep is the star on every item (`KeepButton`, stored as `snippets.favorite`); pinned items stay too.
@@ -101,8 +102,8 @@ The full module map, data model, realtime and auth design are in docs/ARCHITECTU
 - Root `.gitignore` keeps `.claude/`, `AGENTS.md`, `CLAUDE.local.md` and most of `docs/` out of git; only `docs/ARCHITECTURE.md`, `docs/setup/` and the already tracked docs are committed.
 
 ## Current status
-- `main` has the UI overhaul (PR #3), the offline-page fix (PR #4), the live-sync fix (PR #5) and the landing page redesign (PR #7).
-- In progress (2026-12-02): three stacked branches, to merge in this order: `feat/keep-items` (Keep star), `feat/delete-anywhere` (Delete in the Library), `feat/home-recent` (Home lists every kind under "Recently synced"). A stash holds a clearer 502/503/504 auth error message meant for branch `fix/auth-server-error-message`.
+- `main` has the UI overhaul (PR #3), the offline-page fix (PR #4), the live-sync fix (PR #5), the landing page redesign (PR #7) and Keep, Delete and "Recently synced" (PR #8).
+- In progress (2026-12-03): branch `feat/project-items` (add text, links, images and files inside a project; project items show there only), not yet merged. A stash holds a clearer 502/503/504 auth error message meant for branch `fix/auth-server-error-message`.
 - Known bug (reported 2026-11-03): "Forgot password" links say "expired" as soon as they're clicked. Likely the Supabase "Reset password" template still uses `{{ .ConfirmationURL }}`, or a work mail scanner opens the link first (unverified). Fix: switch the templates as in `docs/setup/supabase-gmail-smtp.md`, Part 4.
 - Possible slowness: Vercel functions may run far from the Supabase region (unverified); fix with `regions` in a `vercel.json`.
 - `TODO(owner)` in `lib/site-config.ts`: `SUPPORT_EMAIL` is `support@copyanywhere.com`, a domain the owner doesn't own, yet Privacy, Terms, the footer and Settings → Delete account use it; `GITHUB_URL` is empty.

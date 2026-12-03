@@ -28,8 +28,11 @@ export async function createSnippetAction(
  * action's response and makes Save wait for it. The open lists update
  * themselves from the saved row (see LiveSnippetFeed), so this only inserts.
  */
-export async function createTextCaptureAction(content: string): Promise<ActionResult<Snippet>> {
-  return service.createTextCapture(content);
+export async function createTextCaptureAction(
+  content: string,
+  projectId?: string,
+): Promise<ActionResult<Snippet>> {
+  return service.createTextCapture(content, projectId);
 }
 
 /** Quick Capture: create the placeholder row for a file/image before upload. */
@@ -38,6 +41,7 @@ export async function createPendingFileSnippetAction(input: {
   mimeType: string;
   size: number;
   kind: string;
+  projectId?: string | undefined;
 }): Promise<ActionResult<{ snippetId: string; workspaceId: string }>> {
   return service.createPendingFileSnippet(input);
 }

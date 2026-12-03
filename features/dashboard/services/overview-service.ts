@@ -100,7 +100,7 @@ export async function getDashboardOverview(): Promise<ActionResult<DashboardOver
           .limit(10),
         client
           .from("snippets")
-          .select("id,created_at,metadata")
+          .select("id,created_at,metadata,project_id")
           .eq("workspace_id", workspaceId)
           .is("deleted_at", null)
           .eq("archived", false)
@@ -123,6 +123,12 @@ export async function getDashboardOverview(): Promise<ActionResult<DashboardOver
 
     let storageUsedBytes = 0;
     for (const row of rows) {
+      if (metaString(row.metadata, "path")) {
+        storageUsedBytes += metaNumber(row.metadata, "size");
+      }
+      // Items filed in a project show in that project only: they use storage
+      // but are not counted under Snippets or the Library.
+      if (row.project_id) continue;
       const kind = metaString(row.metadata, "kind") ?? "text";
       if (kind === "image") counts.images += 1;
       else if (kind === "url") counts.links += 1;
@@ -130,9 +136,6 @@ export async function getDashboardOverview(): Promise<ActionResult<DashboardOver
       else if (kind === "file" || kind === "archive" || kind === "audio" || kind === "video") {
         counts.files += 1;
       } else counts.snippets += 1; // text / code — the Snippets view
-      if (metaString(row.metadata, "path")) {
-        storageUsedBytes += metaNumber(row.metadata, "size");
-      }
     }
 
     const now = Date.now();

@@ -81,7 +81,9 @@ export default async function LibraryItemPage({
             <DeleteItemButton
               snippetId={snippet.id}
               name={host ?? name}
-              redirectTo={`/dashboard/library/${type}`}
+              redirectTo={
+                snippet.projectId ? `/dashboard/projects/${snippet.projectId}` : `/dashboard/library/${type}`
+              }
             />
           </>
         }

@@ -13,7 +13,8 @@ import type { Project } from "@/features/projects/types";
  * Delete confirmation. There is no Trash, so it says plainly that this can't
  * be undone. By default the project is hidden (kept in the database, never
  * shown again); owners can choose to erase it completely. Either way its
- * snippets stay in Snippets. Focus starts on Cancel.
+ * items are not deleted: they go back to Home, Snippets and the Library.
+ * Focus starts on Cancel.
  */
 export function DeleteDialog({
   project,
@@ -59,7 +60,7 @@ export function DeleteDialog({
       open={open}
       onClose={close}
       title="Delete this project?"
-      description={`"${project.name}" is removed from your projects. Its snippets stay in Snippets. You can't undo this.`}
+      description={`"${project.name}" is removed from your projects. What you saved in it is not deleted: it moves to Home, Snippets and the Library. You can't undo this.`}
       size="sm"
       footer={
         <DialogFooter>

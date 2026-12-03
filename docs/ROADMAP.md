@@ -9,6 +9,16 @@ lost between sessions. Ordered by priority within each section.
 
 ## 0. Recently shipped
 
+### ✅ Projects hold every kind of item (branch `feat/project-items`, 2026-12-03)
+"Add to project" on a project page saves text, a link, an image, a document or
+a file into that project. Project items show in their project only (not Home,
+Snippets or the Library), are kept from the start, and have Delete on every
+row. Deleting a project moves its items back to the main lists. No migration.
+- 🟡 Search still lists project items, without saying which project.
+- 🟡 The share target and the extension/mobile apps can't save into a project yet.
+- 🟡 Moving an existing item into or out of a project is only possible for
+  snippets (the snippet form's Project field).
+
 ### ✅ Keep, Delete and Recently synced (branches `feat/keep-items`, `feat/delete-anywhere`, `feat/home-recent`, 2026-12-02)
 Keep (the star, stored as `favorite`) on every item stops the 7-day cleanup;
 Library rows, the image viewer and item pages have Delete; Home lists every
