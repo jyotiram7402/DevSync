@@ -68,10 +68,13 @@ export function QuickCapture({
   open,
   onClose,
   initial,
+  project,
 }: {
   open: boolean;
   onClose: () => void;
   initial?: QuickCaptureInitial | null;
+  /** Save into this project: the item then shows there only, and is kept. */
+  project?: { id: string; name: string } | undefined;
 }) {
   const router = useRouter();
   const supabase = useSupabase();
@@ -139,7 +142,7 @@ export function QuickCapture({
 
   async function submitText(): Promise<boolean> {
     // Sent exactly as typed or pasted: Copy must give back the original.
-    const result = await createTextCaptureAction(text);
+    const result = await createTextCaptureAction(text, project?.id);
     if (!result.ok) {
       toast.error(result.error.message);
       return false;
@@ -158,6 +161,7 @@ export function QuickCapture({
       mimeType,
       size: target.size,
       kind,
+      projectId: project?.id,
     });
     if (!pending.ok) {
       toast.error(pending.error.message);
@@ -201,7 +205,8 @@ export function QuickCapture({
     const ok = file ? await submitFile(file) : await submitText();
     setBusy(false);
     if (ok) {
-      toast.success(file ? "Uploaded. It's on your other devices now." : "Saved. It's on your other devices now.");
+      const where = project ? "It's in this project on all your devices." : "It's on your other devices now.";
+      toast.success(`${file ? "Uploaded" : "Saved"}. ${where}`);
       onClose();
       // Text reaches the open lists through announceSavedSnippet. A file's row
       // is only complete once the upload is finalized, so re-render for it.
@@ -213,8 +218,12 @@ export function QuickCapture({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Quick add"
-      description={`Paste text or add a file. It shows up on all your devices, and stays for ${RETENTION_DAYS} days unless you press Keep (the star) on it.`}
+      title={project ? "Add to project" : "Quick add"}
+      description={
+        project
+          ? `Paste text or a link, or add an image, a document or any file. It shows in "${project.name}" only, on all your devices, and stays until you delete it.`
+          : `Paste text or add a file. It shows up on all your devices, and stays for ${RETENTION_DAYS} days unless you press Keep (the star) on it.`
+      }
       className="max-w-lg"
     >
       <div

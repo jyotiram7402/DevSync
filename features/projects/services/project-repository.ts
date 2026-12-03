@@ -130,6 +130,25 @@ export async function updateProjectRow(
   return data;
 }
 
+/**
+ * Unfile a project's items so they show in Home, Snippets and the Library
+ * again. Run before the project is hidden; otherwise they would be filed in a
+ * project nobody can open.
+ */
+export async function unfileProjectItems(
+  client: TypedSupabaseClient,
+  workspaceId: string,
+  projectId: string,
+): Promise<void> {
+  const { error } = await client
+    .from("snippets")
+    .update({ project_id: null })
+    .eq("workspace_id", workspaceId)
+    .eq("project_id", projectId);
+
+  if (error) throw error;
+}
+
 export async function deleteProjectRow(
   client: TypedSupabaseClient,
   workspaceId: string,

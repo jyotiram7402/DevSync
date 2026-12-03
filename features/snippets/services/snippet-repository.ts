@@ -50,6 +50,9 @@ interface ListRowsArgs extends Required<Pick<SnippetListParams, "status" | "sort
   /** When true, show only code/text snippets — exclude library kinds
    *  (image/url/pdf/office/file/…), which live in their own type views. */
   contentOnly?: boolean;
+  /** When true and no project is asked for, leave out items filed in a project:
+   *  they show in their project only. */
+  unfiledOnly?: boolean;
 }
 
 export async function listSnippetRows(
@@ -65,6 +68,8 @@ export async function listSnippetRows(
 
   if (args.projectId) {
     filtered = filtered.eq("project_id", args.projectId);
+  } else if (args.unfiledOnly) {
+    filtered = filtered.is("project_id", null);
   }
   if (args.language) {
     filtered = filtered.eq("language", args.language);
@@ -105,6 +110,24 @@ export async function listSnippetRows(
   const { data, error, count } = await ordered.range(args.from, args.to);
   if (error) throw error;
   return { rows: data ?? [], count: count ?? 0 };
+}
+
+/** True when the project exists in this workspace and can take new items. */
+export async function projectAcceptsItems(
+  client: TypedSupabaseClient,
+  workspaceId: string,
+  projectId: string,
+): Promise<boolean> {
+  const { data, error } = await client
+    .from("projects")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .eq("id", projectId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data !== null;
 }
 
 export async function findSnippetRow(

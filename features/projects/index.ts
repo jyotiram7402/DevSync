@@ -8,6 +8,7 @@
  */
 export * from "@/features/projects/types";
 export * from "@/features/projects/schemas";
+export { ProjectAdd } from "@/features/projects/components/project-add";
 export { getProjectPermissions, type ProjectPermissions } from "@/features/projects/permissions";
 export { PROJECTS_PURPOSE, parseProjectView, type ProjectView } from "@/features/projects/constants";
 

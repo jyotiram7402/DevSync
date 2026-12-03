@@ -217,7 +217,16 @@ export function setPinned(id: string, pinned: boolean): Promise<ActionResult<Pro
 
 export async function softDeleteProject(id: string): Promise<ActionResult> {
   const result = await patchProject(id, { deleted_at: new Date().toISOString() }, "canDelete");
-  return result.ok ? ok(undefined) : result;
+  if (!result.ok) return result;
+  try {
+    // Its items go back to the main lists (erasing does the same through the
+    // foreign key); left filed here they could never be opened again.
+    const client = await createServerSupabaseClient();
+    await repository.unfileProjectItems(client, result.data.workspaceId, id);
+    return ok(undefined);
+  } catch (error) {
+    return err(toActionError(error));
+  }
 }
 
 export async function permanentlyDeleteProject(id: string): Promise<ActionResult> {

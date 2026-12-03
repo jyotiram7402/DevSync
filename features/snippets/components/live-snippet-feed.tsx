@@ -103,7 +103,8 @@ function searchTerm(search: string): string {
 
 function matches(snippet: Snippet, query: LiveListQuery): boolean {
   if (snippet.archived !== (query.status === "archived")) return false;
-  if (query.projectId && snippet.projectId !== query.projectId) return false;
+  // A project's list holds its own items; every other list leaves project items out.
+  if (query.projectId ? snippet.projectId !== query.projectId : snippet.projectId !== null) return false;
   if (query.language && snippet.language !== query.language) return false;
   if (query.contentOnly) {
     const kind = snippet.metadata.kind;

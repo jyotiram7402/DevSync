@@ -1,16 +1,15 @@
-import { Code2, Plus } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BreadcrumbLabel } from "@/components/dashboard/breadcrumb-label";
-import { ArrivalFeed } from "@/components/items/arrival-feed";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
-import { ProjectHeader, getProjectPermissions } from "@/features/projects";
+import { ProjectAdd, ProjectHeader, getProjectPermissions } from "@/features/projects";
 import { getProject } from "@/features/projects/services/project-service";
 import { BulkActionBar, SnippetPagination, getSnippetPermissions } from "@/features/snippets";
-import { SnippetRow } from "@/features/snippets/components/snippet-row";
+import { LiveSnippetFeed } from "@/features/snippets/components/live-snippet-feed";
 import { listSnippets } from "@/features/snippets/services/snippet-service";
 import type { SnippetListResult } from "@/features/snippets/types";
 
@@ -28,8 +27,10 @@ function pageParam(value: string | string[] | undefined): number {
 }
 
 /**
- * A project and its snippets (most recently changed first), from the shared
- * item family, with the same selection and bulk actions as Snippets.
+ * A project and everything saved in it: text, links, images, documents and
+ * files, newest first, live across devices. "Add to project" files a new item
+ * here; project items show here only (not on Home, Snippets or the Library)
+ * and each row has Copy / Open / Download, Keep and Delete.
  */
 export default async function ProjectDetailPage({
   params,
@@ -43,9 +44,9 @@ export default async function ProjectDetailPage({
   const page = pageParam(sp.page);
   const projectHref = `/dashboard/projects/${projectId}`;
 
-  const [projectResult, snippetsResult] = await Promise.all([
+  const [projectResult, itemsResult] = await Promise.all([
     getProject(projectId),
-    listSnippets({ projectId, page }),
+    listSnippets({ projectId, page, sort: "created", contentOnly: false }),
   ]);
 
   if (!projectResult.ok) {
@@ -67,69 +68,82 @@ export default async function ProjectDetailPage({
       <BreadcrumbLabel label={project.name} />
       <ProjectHeader project={project} permissions={permissions} />
 
-      {!snippetsResult.ok ? (
-        <ErrorState title="Couldn't load this project's snippets" description={snippetsResult.error.message}>
+      {!itemsResult.ok ? (
+        <ErrorState title="Couldn't load this project's items" description={itemsResult.error.message}>
           <Button asChild variant="outline">
             <Link href={projectHref}>Try again</Link>
           </Button>
         </ErrorState>
       ) : (
-        <ProjectSnippets result={snippetsResult.data} projectHref={projectHref} />
+        <ProjectItems
+          result={itemsResult.data}
+          projectId={projectId}
+          projectName={project.name}
+          projectHref={projectHref}
+          canAdd={!project.archived}
+        />
       )}
     </div>
   );
 }
 
-function ProjectSnippets({ result, projectHref }: { result: SnippetListResult; projectHref: string }) {
-  const { snippets, total, page, totalPages, role } = result;
+function ProjectItems({
+  result,
+  projectId,
+  projectName,
+  projectHref,
+  canAdd,
+}: {
+  result: SnippetListResult;
+  projectId: string;
+  projectName: string;
+  projectHref: string;
+  /** Archived projects are read-only until restored. */
+  canAdd: boolean;
+}) {
+  const { snippets, total, page, pageSize, totalPages, role, workspaceId } = result;
   const permissions = getSnippetPermissions(role);
+  const add = canAdd && permissions.canCreate ? <ProjectAdd projectId={projectId} projectName={projectName} /> : null;
 
-  if (snippets.length === 0) {
-    if (page > 1 && total > 0) {
-      return (
-        <EmptyState
-          title="Nothing on this page"
-          description="This project's snippets are all on earlier pages."
-          action={
-            <Button asChild variant="outline">
-              <Link href={projectHref}>Go to the first page</Link>
-            </Button>
-          }
-        />
-      );
-    }
+  if (snippets.length === 0 && page > 1 && total > 0) {
     return (
       <EmptyState
-        icon={Code2}
-        title="No snippets in this project yet"
-        description="When you create or edit a snippet, choose this project to file it here."
+        title="Nothing on this page"
+        description="This project's items are all on earlier pages."
         action={
-          permissions.canCreate ? (
-            <Button asChild>
-              <Link href="/dashboard/snippets/new">
-                <Plus aria-hidden="true" />
-                New snippet
-              </Link>
-            </Button>
-          ) : null
+          <Button asChild variant="outline">
+            <Link href={projectHref}>Go to the first page</Link>
+          </Button>
         }
       />
     );
   }
 
   return (
-    <section aria-labelledby="project-snippets" className="flex flex-col gap-3">
-      <h2 id="project-snippets" className="text-sm font-medium text-muted-foreground">
-        {total === 1 ? "1 snippet" : `${total} snippets`}
-      </h2>
+    <section aria-labelledby="project-items" className="flex flex-col gap-3">
+      <div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
+        <h2 id="project-items" className="text-sm font-medium text-muted-foreground">
+          {total === 0 ? "In this project" : total === 1 ? "1 item" : `${total} items`}
+        </h2>
+        {add}
+      </div>
 
-      <ArrivalFeed
-        label="Snippets in this project"
+      {/* Live: what you add here on another device appears without a reload. */}
+      <LiveSnippetFeed
+        initial={snippets}
+        workspaceId={workspaceId}
+        permissions={permissions}
+        query={{ status: "active", sort: "created", page, pageSize, projectId, contentOnly: false }}
+        label="Items in this project"
         resetKey={`${projectHref}:${page}`}
-        entries={snippets.map((snippet) => ({
-          id: snippet.id,
-          node: <SnippetRow snippet={snippet} permissions={permissions} />,
-        }))}
+        empty={
+          <EmptyState
+            icon={FolderOpen}
+            title="Nothing in this project yet"
+            description="Add text, a link, an image, a document or any file. It shows in this project only, on all your devices, and stays until you delete it."
+            action={add}
+          />
+        }
       />
 
       <SnippetPagination page={page} totalPages={totalPages} />
